@@ -19,16 +19,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
 function useQueryLifecycle() {
   useEffect(() => {
+    if (Platform.OS === "web") return;
+
     let didReceiveNetworkUpdate = false;
-    const appStateSubscription =
-      Platform.OS === "web"
-        ? undefined
-        : AppState.addEventListener("change", (status) => {
-            focusManager.setFocused(status === "active");
-          });
-    if (Platform.OS !== "web") {
-      focusManager.setFocused(AppState.currentState === "active");
-    }
+    const appStateSubscription = AppState.addEventListener("change", (status) => {
+      focusManager.setFocused(status === "active");
+    });
+    focusManager.setFocused(AppState.currentState === "active");
     const networkSubscription = Network.addNetworkStateListener((state) => {
       didReceiveNetworkUpdate = true;
       onlineManager.setOnline(
@@ -48,7 +45,7 @@ function useQueryLifecycle() {
       });
 
     return () => {
-      appStateSubscription?.remove();
+      appStateSubscription.remove();
       networkSubscription.remove();
     };
   }, []);
