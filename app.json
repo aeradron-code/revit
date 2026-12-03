@@ -10,7 +10,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/app/adaptive-icon.png",
-        "backgroundColor": "#070C1B"
+        "backgroundColor": "#0A1D35"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.aeradron.revit"

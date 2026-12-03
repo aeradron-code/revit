@@ -23,6 +23,7 @@ import {
 import { API_ERROR_MESSAGES } from "@/api/errors";
 import type { Profile, UpdateProfileInput } from "@/api/profiles";
 import { useInlineDrafts } from "@/features/comments/inline-drafts";
+import { queryKeys } from "@/lib/query/query-keys";
 import { useProfile, useUpdateProfile } from "@/queries/profiles";
 
 type AuthContextValue = {
@@ -159,6 +160,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!userId) return;
+
+    void queryClient.refetchQueries({
+      queryKey: queryKeys.profiles.byId(userId),
+      type: "active",
+    });
+  }, [queryClient, userId]);
+
   const retryProfile = useCallback(async () => {
     await profileQuery.refetch();
   }, [profileQuery.refetch]);
@@ -206,8 +216,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const profileError =
     profileQuery.error instanceof Error ? profileQuery.error : null;
+  const isProfileRefreshPending =
+    Boolean(session) &&
+    needsProfileCompletion(profile) &&
+    profileQuery.isFetching;
   const isLoading =
-    isSessionLoading || (Boolean(session) && profileQuery.isLoading);
+    isSessionLoading ||
+    (Boolean(session) && (profileQuery.isLoading || isProfileRefreshPending));
 
   const value = useMemo(
     () => ({
