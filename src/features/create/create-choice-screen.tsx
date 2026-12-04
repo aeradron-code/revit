@@ -39,7 +39,7 @@ export function CreateChoiceScreen() {
         </View>
 
         <View className="gap-4">
-          <View className="items-stretch gap-4 sm:flex-row">
+          <View className="flex-row items-stretch gap-4">
             <Card className="flex-1 justify-between gap-4 p-4">
               <CardHeader className="gap-3 px-0">
                 <View className="size-9 items-center justify-center rounded-md bg-selected">
@@ -81,7 +81,7 @@ export function CreateChoiceScreen() {
             </Card>
           </View>
 
-          <View className="items-stretch gap-4 sm:flex-row">
+          <View className="flex-row items-stretch gap-4">
             <Card className="flex-1 justify-between gap-4 p-4">
               <CardHeader className="gap-3 px-0">
                 <View className="size-9 items-center justify-center rounded-md bg-selected">

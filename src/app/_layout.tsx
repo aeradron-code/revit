@@ -118,12 +118,18 @@ function RootNavigator() {
     if (!isLoading) {
       void SplashScreen.hideAsync();
       if (Platform.OS === "web") {
+        const browserPathname =
+          window.location.pathname.replace(/\/+$/, "") || "/";
+        const routePathname = pathname.replace(/\/+$/, "") || "/";
+        if (browserPathname !== routePathname) return;
+
+        document.documentElement.classList.remove("route-bootstrap-pending");
         document
           .getElementById("revit-session-bootstrap")
           ?.setAttribute("hidden", "");
       }
     }
-  }, [isLoading]);
+  }, [isLoading, pathname]);
 
   if (sessionError) {
     return <SessionUnavailableScreen onRetry={() => void retrySession()} />;

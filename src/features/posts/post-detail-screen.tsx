@@ -139,7 +139,7 @@ function SharePostDetail({
     <PostDetailFrame onBack={goBackFromPost} title="Post">
       <View className="min-h-0 w-full flex-1">
         <CommentSection
-          contentWidth="feed"
+          contentWidth="post"
           listHeader={
             <SharePostCard
               isDetail
@@ -153,8 +153,8 @@ function SharePostDetail({
             <AppList
               {...content}
               className="flex-1"
-              contentWidth="feed"
-              contentContainerClassName="pt-1 pb-3 md:pt-2 md:pb-4"
+              contentWidth="post"
+              contentContainerClassName="px-4 pt-4 pb-6 md:px-0 md:pt-6 md:pb-8"
               contentGap={12}
               keyboardShouldPersistTaps="handled"
               refreshControl={
@@ -200,7 +200,7 @@ function AskPostDetail({
     <PostDetailFrame onBack={goBackFromPost} title="Post">
       <View className="min-h-0 w-full flex-1">
         <CommentSection
-          contentWidth="feed"
+          contentWidth="post"
           listHeader={
             <AskPostCard
               isDetail
@@ -216,8 +216,8 @@ function AskPostDetail({
             <AppList
               {...content}
               className="flex-1"
-              contentWidth="feed"
-              contentContainerClassName="px-4 pt-4 pb-6 md:pt-6 md:pb-8"
+              contentWidth="post"
+              contentContainerClassName="px-4 pt-4 pb-6 md:px-0 md:pt-6 md:pb-8"
               contentGap={12}
               keyboardShouldPersistTaps="handled"
               refreshControl={
@@ -442,8 +442,8 @@ function PostDetailLoading() {
   return (
     <PostDetailFrame onBack={goBackFromPost} title="Post">
       <PageListContainer
-        width="feed"
-        className="min-h-0 flex-1 overflow-hidden px-4 py-4 md:py-6"
+        width="post"
+        className="min-h-0 flex-1 overflow-hidden px-4 py-4 md:px-0 md:py-6"
       >
         <View className="min-h-0 w-full flex-1 gap-3 overflow-hidden">
           <PostCardSkeleton

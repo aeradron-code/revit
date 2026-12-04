@@ -35,8 +35,10 @@ export const queryKeys = {
   },
   feed: {
     all: ["feed"] as const,
-    home: (viewerId: string, mode: "following" | "for-you") =>
-      [...queryKeys.feed.all, "home", viewerId, mode] as const,
+    home: (viewerId: string) =>
+      [...queryKeys.feed.all, "home", viewerId] as const,
+    popular: (viewerId: string) =>
+      [...queryKeys.feed.all, "popular", viewerId] as const,
   },
   follows: {
     all: ["follows"] as const,
@@ -51,6 +53,8 @@ export const queryKeys = {
     all: ["forums"] as const,
     list: (viewerId: string) =>
       [...queryKeys.forums.all, "list", viewerId] as const,
+    popular: (viewerId: string) =>
+      [...queryKeys.forums.all, "popular", viewerId] as const,
     byIdPrefix: (forumId: string) =>
       [...queryKeys.forums.all, "id", forumId] as const,
     byId: (forumId: string, userId: string) =>
@@ -107,6 +111,8 @@ export const queryKeys = {
     byId: (pickId: string) => [...queryKeys.picks.all, "id", pickId] as const,
     followingDirectory: (userId: string) =>
       [...queryKeys.picks.all, "following-directory", userId] as const,
+    popular: (userId: string) =>
+      [...queryKeys.picks.all, "popular", userId] as const,
     followed: (userId: string) =>
       [...queryKeys.picks.all, "followed", userId] as const,
   },

@@ -1,15 +1,19 @@
-import { type InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 import {
   getHomeFeed,
+  getPopularHomePosts,
   getProfilePostsByAuthor,
   type HomeFeedCursor,
-  type HomeFeedMode,
   type HomeFeedPage,
   type ProfilePostsPage,
 } from "@/api/feed";
 import { queryKeys } from "@/lib/query/query-keys";
 
-export function useHomeFeed(viewerId: string, mode: HomeFeedMode) {
+export function useHomeFeed(viewerId: string) {
   const initialCursor: HomeFeedCursor | undefined = undefined;
   return useInfiniteQuery<
     HomeFeedPage,
@@ -21,8 +25,16 @@ export function useHomeFeed(viewerId: string, mode: HomeFeedMode) {
     enabled: viewerId.length > 0,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     initialPageParam: initialCursor,
-    queryFn: ({ pageParam, signal }) => getHomeFeed(mode, pageParam, signal),
-    queryKey: queryKeys.feed.home(viewerId, mode),
+    queryFn: ({ pageParam, signal }) => getHomeFeed(pageParam, signal),
+    queryKey: queryKeys.feed.home(viewerId),
+  });
+}
+
+export function usePopularHomePosts(viewerId: string, enabled: boolean) {
+  return useQuery({
+    enabled: viewerId.length > 0 && enabled,
+    queryFn: ({ signal }) => getPopularHomePosts(signal),
+    queryKey: queryKeys.feed.popular(viewerId),
   });
 }
 

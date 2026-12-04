@@ -17,6 +17,7 @@ import { routes } from "@/lib/routes";
 
 import { PostEngagementActions } from "./post-engagement-actions";
 import { PostAuthorHeader } from "./post-author-header";
+import { PostBodyPreview } from "./post-body-preview";
 import { PostMediaGallery } from "./post-media-gallery";
 
 type AskPostCardProps = {
@@ -42,17 +43,21 @@ export function AskPostCard({
     : routes.post(post.id);
   const postContent = (
     <View className="gap-2">
-      <View className="gap-1 px-2">
-        {post.body ? (
-          <Text className="text-sm leading-5">{post.body}</Text>
-        ) : null}
-      </View>
-      <PostMediaGallery media={post.media} />
+      <PostBodyPreview body={post.body} href={postHref} isDetail={isDetail} />
+      {isDetail ? (
+        <PostMediaGallery media={post.media} />
+      ) : (
+        <Link href={postHref} asChild>
+          <Pressable className="active:opacity-90">
+            <PostMediaGallery media={post.media} />
+          </Pressable>
+        </Link>
+      )}
     </View>
   );
 
   return (
-    <Card className="w-full gap-0 overflow-hidden rounded-none border-x-0 pb-0 pt-0 md:rounded-lg md:border">
+    <Card className="w-full gap-0 overflow-hidden rounded-none border-x-0 pb-0 pt-0 md:mx-auto md:max-w-[36rem] md:rounded-lg md:border">
       <CardHeader className="md:pt-3 pt-2.5 pb-2">
         <PostAuthorHeader
           author={post.author}
@@ -70,19 +75,7 @@ export function AskPostCard({
       </CardHeader>
 
       <CardContent className="gap-2 px-0">
-        {isDetail ? (
-          postContent
-        ) : (
-          <Link href={postHref} asChild>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={`Open post by ${post.author.display_name}`}
-              className="gap-2 active:opacity-90"
-            >
-              {postContent}
-            </Pressable>
-          </Link>
-        )}
+        {postContent}
       </CardContent>
       <CardFooter className="flex-col items-start w-full px-0">
         <View className="flex-row items-start p-2">

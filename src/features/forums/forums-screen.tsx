@@ -16,21 +16,22 @@ import { Text } from "@/components/ui/text";
 import { ForumAvatar } from "@/features/forums/forum-avatar";
 import { routes } from "@/lib/routes";
 import { useAuthUser } from "@/providers/auth-provider";
-import { useForums } from "@/queries/forums";
+import { useForums, usePopularForums } from "@/queries/forums";
 
 type ForumFilter = "joined" | "your" | "popular";
 
 export function ForumsScreen() {
   const user = useAuthUser();
   const forums = useForums(user?.id ?? "");
+  const popular = usePopularForums(user?.id ?? "");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<ForumFilter>("your");
   const allForums = forums.data ?? [];
   const visibleForums = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    if (filter === "popular" && !query) return [];
+    const source = filter === "popular" && !query ? (popular.data ?? []) : allForums;
 
-    const filtered = allForums.filter((forum) => {
+    const filtered = source.filter((forum) => {
       if (
         filter === "joined" &&
         (!forum.isMember || forum.owner_id === user?.id)
@@ -45,7 +46,20 @@ export function ForumsScreen() {
     });
 
     return filtered;
-  }, [allForums, filter, search, user?.id]);
+  }, [allForums, filter, popular.data, search, user?.id]);
+  const usePopularFallback =
+    filter !== "popular" &&
+    !search.trim() &&
+    visibleForums.length === 0 &&
+    (!forums.isLoading || forums.isError);
+  const listForums = usePopularFallback ? (popular.data ?? []) : visibleForums;
+  const isLoading =
+    (filter !== "popular" && forums.isLoading && !forums.isError) ||
+    ((filter === "popular" || usePopularFallback) && popular.isLoading);
+  const isError =
+    filter === "popular" || usePopularFallback
+      ? popular.isError
+      : forums.isError;
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["left", "right"]}>
@@ -54,7 +68,7 @@ export function ForumsScreen() {
         contentWidth="standard"
         contentContainerClassName="px-2 py-3 md:py-6"
         contentGap={8}
-        data={!forums.isLoading && !forums.isError ? visibleForums : []}
+        data={!isLoading && !isError ? listForums : []}
         keyExtractor={(forum) => forum.id}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
@@ -94,19 +108,33 @@ export function ForumsScreen() {
               ))}
             </View>
 
-            {forums.isLoading ? <ForumListSkeleton /> : null}
-            {forums.isError ? (
+            {forums.isLoading && filter !== "popular" ? (
+              <ForumListSkeleton />
+            ) : null}
+            {(filter === "popular" || usePopularFallback) &&
+            popular.isLoading &&
+            !forums.isLoading ? (
+              <ForumListSkeleton />
+            ) : null}
+            {isError ? (
               <FeedbackState
                 actionLabel="Retry"
-                onAction={() => void forums.refetch()}
+                onAction={() => {
+                  void forums.refetch();
+                  if (filter === "popular" || usePopularFallback)
+                    void popular.refetch();
+                }}
                 title="Couldn’t load forums."
                 variant="error"
               />
             ) : null}
+            {usePopularFallback && popular.data?.length ? (
+              <Text className="font-semibold">Popular forums to explore</Text>
+            ) : null}
           </View>
         }
         ListEmptyComponent={
-          !forums.isLoading && !forums.isError ? (
+          !isLoading && !isError ? (
             <FeedbackState
               description={
                 allForums.length === 0 && filter !== "popular"
@@ -140,10 +168,10 @@ function getEmptyMessage({
     return filter === "popular"
       ? search.trim()
         ? "No forums match your search"
-        : "Search forums to explore"
+        : "No active forums yet"
       : "No forums yet";
   }
-  if (filter === "popular" && !search.trim()) return "Search forums to explore";
+  if (filter === "popular" && !search.trim()) return "No active forums yet";
   if (filter === "your" && !search.trim())
     return "You haven’t created any forums yet";
   if (filter === "joined" && !search.trim())
@@ -176,6 +204,9 @@ function ForumListItem({ forum }: { forum: ForumSummary }) {
               <Icon as={Users} className="size-3.5 text-muted-foreground" />
               <Text className="text-xs text-muted-foreground">
                 {formatMemberCount(forum.memberCount)} members
+                {forum.recentPostCount !== undefined
+                  ? ` · ${forum.recentPostCount} posts this month`
+                  : ""}
               </Text>
             </View>
           </View>

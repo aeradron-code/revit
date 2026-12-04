@@ -16,4 +16,9 @@
 
   root.classList.toggle("dark", isDark);
   root.classList.toggle("light", !isDark);
+
+  const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+  const isDynamicRoutePath =
+    /^\/(?:entities|forums|picks|posts|restaurants|users)\//.test(pathname);
+  root.classList.toggle("route-bootstrap-pending", isDynamicRoutePath);
 })();

@@ -96,7 +96,7 @@ export function ForumPostDetailScreen() {
       <View className="min-h-0 w-full flex-1">
         <CommentSection
           canInteract={canInteract}
-          contentWidth="feed"
+          contentWidth="post"
           listHeader={
             <AskPostCard canInteract={canInteract} isDetail post={post.data} />
           }
@@ -106,8 +106,8 @@ export function ForumPostDetailScreen() {
             <AppList
               {...content}
               className="flex-1"
-              contentWidth="feed"
-              contentContainerClassName="px-4 pt-4 pb-6 md:pt-6 md:pb-8"
+              contentWidth="post"
+              contentContainerClassName="px-4 pt-4 pb-6 md:px-0 md:pt-6 md:pb-8"
               contentGap={12}
               keyboardShouldPersistTaps="handled"
               refreshControl={
@@ -174,7 +174,7 @@ function ForumSharePostDetail({
       <View className="min-h-0 w-full flex-1">
         <CommentSection
           canInteract={canInteract}
-          contentWidth="feed"
+          contentWidth="post"
           listHeader={
             <SharePostCard
               canInteract={canInteract}
@@ -189,8 +189,8 @@ function ForumSharePostDetail({
             <AppList
               {...content}
               className="flex-1"
-              contentWidth="feed"
-              contentContainerClassName="px-4 pt-4 pb-6 md:pt-6 md:pb-8"
+              contentWidth="post"
+              contentContainerClassName="px-4 pt-4 pb-6 md:px-0 md:pt-6 md:pb-8"
               contentGap={12}
               keyboardShouldPersistTaps="handled"
               refreshControl={
@@ -223,8 +223,8 @@ function ForumPostLoading({ forumId }: { forumId: string }) {
   return (
     <ForumPostFrame forumId={forumId}>
       <PageListContainer
-        width="feed"
-        className="min-h-0 flex-1 px-4 py-4 md:py-6"
+        width="post"
+        className="min-h-0 flex-1 px-4 py-4 md:px-0 md:py-6"
       >
         <View className="w-full gap-3">
           <PostCardSkeleton withMedia />

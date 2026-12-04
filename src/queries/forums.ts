@@ -10,6 +10,7 @@ import {
   deleteForum,
   getForum,
   getForums,
+  getPopularForums,
   joinForum,
   leaveForum,
 } from "@/api/forums";
@@ -22,6 +23,14 @@ export function useForums(viewerId: string) {
     enabled: viewerId.length > 0,
     queryFn: ({ signal }) => getForums(signal),
     queryKey: queryKeys.forums.list(viewerId),
+  });
+}
+
+export function usePopularForums(viewerId: string) {
+  return useQuery({
+    enabled: viewerId.length > 0,
+    queryFn: ({ signal }) => getPopularForums(signal),
+    queryKey: queryKeys.forums.popular(viewerId),
   });
 }
 
