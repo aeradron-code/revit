@@ -4,6 +4,7 @@ import {
   createPersonalPick,
   deletePersonalPick,
   getFollowedPickIds,
+  getPopularPicks,
   getPersonalPick,
   getPersonalPicksByAuthor,
   getPicksFromFollowing,
@@ -37,6 +38,7 @@ export function useCreatePersonalPick(authorId: string) {
     onSuccess: (pick) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.entities.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.picks.all }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.picks.byAuthor(authorId),
         }),
@@ -56,6 +58,7 @@ export function useUpdatePersonalPick(pickId: string, authorId: string) {
     onSuccess: (pick) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.entities.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.picks.all }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.picks.byAuthor(authorId),
         }),
@@ -75,6 +78,7 @@ export function useDeletePersonalPick(pickId: string, authorId: string) {
       queryClient.removeQueries({ queryKey: queryKeys.picks.byId(pickId) });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.entities.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.picks.all }),
         queryClient.invalidateQueries({
           queryKey: queryKeys.picks.byAuthor(authorId),
         }),
@@ -91,6 +95,14 @@ export function usePicksFromFollowing(userId: string) {
   });
 }
 
+export function usePopularPicks(userId: string) {
+  return useQuery({
+    enabled: Boolean(userId),
+    queryKey: queryKeys.picks.popular(userId),
+    queryFn: ({ signal }) => getPopularPicks(signal),
+  });
+}
+
 export function useFollowedPicks(userId: string) {
   return useQuery({
     enabled: Boolean(userId),
@@ -104,6 +116,9 @@ export function useTogglePickFollow(userId: string, pickId: string) {
   return useMutation({
     mutationFn: (follow: boolean) => setPickFollow(userId, pickId, follow),
     onSuccess: () =>
-      client.invalidateQueries({ queryKey: queryKeys.picks.followed(userId) }),
+      Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.picks.followed(userId) }),
+        client.invalidateQueries({ queryKey: queryKeys.picks.popular(userId) }),
+      ]),
   });
 }

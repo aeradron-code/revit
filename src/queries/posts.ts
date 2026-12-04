@@ -58,9 +58,12 @@ export function useCreateForumAskPost(forumId: string) {
         createForumAskPost({ ...input, ...prepared }),
       ),
     onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.forums.postsByForum(forumId),
-      }),
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.forums.postsByForum(forumId),
+        }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.forums.all }),
+      ]),
   });
 }
 
@@ -85,6 +88,7 @@ export function useCreateForumSharePost(forumId: string) {
         queryClient.invalidateQueries({
           queryKey: queryKeys.forums.postsByForum(forumId),
         }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.forums.all }),
       ]),
   });
 }

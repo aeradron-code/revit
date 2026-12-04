@@ -1,6 +1,6 @@
 import { Link } from "expo-router";
 import { Image } from "expo-image";
-import { Bookmark } from "lucide-react-native";
+import Bookmark from "lucide-react-native/icons/bookmark";
 import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 import type { PickDirectoryItem } from "@/api/picks";
@@ -18,6 +18,7 @@ import { routes } from "@/lib/routes";
 import { useAuth } from "@/providers/auth-provider";
 import {
   usePersonalPicksByAuthor,
+  usePopularPicks,
   usePicksFromFollowing,
 } from "@/queries/picks";
 
@@ -30,9 +31,8 @@ export function PicksScreen() {
   const [search, setSearch] = useState("");
   const own = usePersonalPicksByAuthor(user?.id ?? "");
   const directory = usePicksFromFollowing(user?.id ?? "");
-  const loading = filter === "your" ? own.isLoading : directory.isLoading;
-  const error = filter === "your" ? own.isError : directory.isError;
-  const items = useMemo(() => {
+  const popular = usePopularPicks(user?.id ?? "");
+  const normalItems = useMemo(() => {
     const source =
       filter === "your"
         ? (own.data ?? []).map((pick) => ({ ...pick, author: profile }))
@@ -51,9 +51,20 @@ export function PicksScreen() {
         ].some((value) => value?.toLocaleLowerCase().includes(query)),
     );
   }, [filter, own.data, directory.data, profile, search]);
+  const showingPopularFallback = normalItems.length === 0 && !search.trim();
+  const items = showingPopularFallback ? (popular.data ?? []) : normalItems;
+  const loading =
+    (filter === "your" ? own.isLoading : directory.isLoading) ||
+    (showingPopularFallback && popular.isLoading);
+  const error = showingPopularFallback
+    ? popular.isError
+    : filter === "your"
+      ? own.isError
+      : directory.isError;
   const retry = () => {
     if (filter === "your") void own.refetch();
     else void directory.refetch();
+    if (showingPopularFallback) void popular.refetch();
   };
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["left", "right"]}>
@@ -107,6 +118,9 @@ export function PicksScreen() {
                 actionLabel="Retry"
                 onAction={retry}
               />
+            ) : null}
+            {showingPopularFallback && items.length > 0 ? (
+              <Text className="font-semibold">Popular Picks</Text>
             ) : null}
             {!loading && !error && items.length === 0 ? (
               <FeedbackState
@@ -194,7 +208,9 @@ export function PickRow({ pick }: { pick: RowPick }) {
             </View>
           </View>
           <Text variant="muted" className="text-xs" numberOfLines={1}>
-            {formatUpdatedAt(pick.updated_at)}
+            {pick.followerCount !== undefined
+              ? `${pick.followerCount} ${pick.followerCount === 1 ? "follower" : "followers"}`
+              : formatUpdatedAt(pick.updated_at)}
           </Text>
         </Card>
       </Pressable>

@@ -1,17 +1,20 @@
-import { Link, router, Stack, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
+import { Link, router, Stack, useLocalSearchParams } from "expo-router";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import MapPin from "lucide-react-native/icons/map-pin";
+import Trash2 from "lucide-react-native/icons/trash-2";
 import { useMemo, useState } from "react";
-import { ChevronRight, MapPin, Trash2 } from "lucide-react-native";
 import {
   Pressable,
   RefreshControl,
   useWindowDimensions,
   View,
 } from "react-native";
-import type { SharePostWithDetails } from "@/api/shares";
 import { API_ERROR_MESSAGES } from "@/api/errors";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import type { SharePostWithDetails } from "@/api/shares";
 import { AppHeader } from "@/components/navigation/app-header";
+import { AppList } from "@/components/ui/app-list";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,13 +25,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FeedbackState } from "@/components/ui/feedback-state";
+import { Icon } from "@/components/ui/icon";
 import { pageContainerClassName } from "@/components/ui/page-layout";
 import { PageListContainer } from "@/components/ui/page-list-container";
-import { Icon } from "@/components/ui/icon";
 import { SafeAreaView } from "@/components/ui/safe-area-view";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { ProfileMessageScreen } from "@/features/profile/profile-state-screen";
+import { RatingStarsLoading } from "@/features/ratings/rating-stars-loading";
+import { StarRating } from "@/features/ratings/star-rating";
+import { SafetyOptionsMenu } from "@/features/safety/safety-options-menu";
 import { routes } from "@/lib/routes";
 import { useAuthUser } from "@/providers/auth-provider";
 import { useDeleteEntity, useEntity, useEntityUsage } from "@/queries/entities";
@@ -36,10 +42,6 @@ import {
   useEntityRatingSummary,
   useSharePostsByEntity,
 } from "@/queries/shares";
-import { StarRating } from "@/features/ratings/star-rating";
-import { SafetyOptionsMenu } from "@/features/safety/safety-options-menu";
-
-import { AppList } from "@/components/ui/app-list";
 export function EntityDetailScreen() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const entityId = Array.isArray(params.id) ? params.id[0] : (params.id ?? "");
@@ -168,20 +170,24 @@ function EntityDetails({ entityId }: { entityId: string }) {
                       }
                       className="flex-row flex-wrap items-center gap-2"
                     >
-                      <StarRating
-                        value={summary.data?.averageScore ?? null}
-                        readOnly
-                        allowHalf
-                        animated={false}
-                        starSize={20}
-                        gap={2}
-                        accessibilityLabel={
-                          summary.data?.averageScore === null ||
-                          summary.data?.averageScore === undefined
-                            ? "No rating yet"
-                            : `Average ${summary.data.averageScore.toFixed(1)} out of 5 stars`
-                        }
-                      />
+                      {summary.isLoading ? (
+                        <RatingStarsLoading starSize={20} gap={2} />
+                      ) : (
+                        <StarRating
+                          value={summary.data?.averageScore ?? null}
+                          readOnly
+                          allowHalf
+                          animated={false}
+                          starSize={20}
+                          gap={2}
+                          accessibilityLabel={
+                            summary.data?.averageScore === null ||
+                            summary.data?.averageScore === undefined
+                              ? "No rating yet"
+                              : `Average ${summary.data.averageScore.toFixed(1)} out of 5 stars`
+                          }
+                        />
+                      )}
                       <Text className="text-2xl font-semibold">
                         {summary.isLoading || summary.isError
                           ? "—"
@@ -477,11 +483,7 @@ function RatingRowSkeleton() {
         <Skeleton className="h-4 w-2/5" />
         <Skeleton className="h-3 w-3/5" />
       </View>
-      <View className="flex-row gap-1">
-        {["one", "two", "three", "four", "five"].map((star) => (
-          <Skeleton key={star} className="size-[18px] rounded-sm" />
-        ))}
-      </View>
+      <RatingStarsLoading starSize={18} gap={2} />
       <View className="flex-row items-center gap-1">
         <Skeleton className="h-4 w-16" />
         <Skeleton className="size-4 rounded-sm" />

@@ -1,6 +1,9 @@
 import { ScrollView } from "react-native";
 import { Link, router, Stack, useLocalSearchParams } from "expo-router";
-import { Globe, Plus, Trash2, Users } from "lucide-react-native";
+import Globe from "lucide-react-native/icons/globe";
+import Plus from "lucide-react-native/icons/plus";
+import Trash2 from "lucide-react-native/icons/trash-2";
+import Users from "lucide-react-native/icons/users";
 import { useState } from "react";
 import { useWindowDimensions, View } from "react-native";
 
@@ -242,7 +245,10 @@ export function ForumDetailScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View
-            className={pageContainerClassName("extraWide", "gap-4 px-6 py-2")}
+            className={pageContainerClassName(
+              "extraWide",
+              "gap-4 px-6 pt-4 pb-2 md:pt-6",
+            )}
           >
             {forumHeader}
             {!forumData.isMember ? (
@@ -273,7 +279,7 @@ export function ForumDetailScreen() {
         <AppList
           className="min-h-0 flex-1"
           contentWidth="extraWide"
-          contentContainerClassName="py-1 md:px-6 md:py-2"
+          contentContainerClassName="pt-4 pb-1 md:px-6 md:pt-6 md:pb-2"
           data={postItems}
           keyExtractor={(post) => post.id}
           keyboardShouldPersistTaps="handled"
@@ -383,7 +389,7 @@ function LoadingState() {
       <View
         className={pageContainerClassName(
           "extraWide",
-          "gap-1 py-1 md:gap-4 md:px-6 md:py-2",
+          "gap-1 pt-4 pb-1 md:gap-4 md:px-6 md:pt-6 md:pb-2",
         )}
       >
         <View className="overflow-hidden rounded-lg border border-border bg-card">
@@ -401,7 +407,7 @@ function LoadingState() {
           <View className="relative w-full flex-row gap-3">
             <View className="min-w-0 flex-1">
               <PageListContainer width="feed">
-                <PostFeedSkeleton rows={2} gapClassName="gap-1" />
+                <PostFeedSkeleton rows={1} gapClassName="gap-1" />
               </PageListContainer>
             </View>
             {isWide ? <View style={{ width: 320, flexShrink: 0 }} /> : null}
@@ -441,7 +447,7 @@ function ForumAboutSkeleton() {
 }
 
 function PostsLoadingState() {
-  return <PostFeedSkeleton rows={2} gapClassName="gap-1" />;
+  return <PostFeedSkeleton rows={1} gapClassName="gap-1" />;
 }
 
 function MissingState({ description }: { description?: string }) {

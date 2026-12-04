@@ -1,11 +1,9 @@
 import { Link } from "expo-router";
-import {
-  ArrowRight,
-  Bookmark,
-  MessageCircleQuestion,
-  Star,
-  UsersRound,
-} from "lucide-react-native";
+import ArrowRight from "lucide-react-native/icons/arrow-right";
+import Bookmark from "lucide-react-native/icons/bookmark";
+import MessageCircleQuestion from "lucide-react-native/icons/message-circle-question-mark";
+import Star from "lucide-react-native/icons/star";
+import UsersRound from "lucide-react-native/icons/users-round";
 import { ScrollView, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
@@ -41,7 +39,7 @@ export function CreateChoiceScreen() {
         </View>
 
         <View className="gap-4">
-          <View className="items-stretch gap-4 sm:flex-row">
+          <View className="flex-row items-stretch gap-4">
             <Card className="flex-1 justify-between gap-4 p-4">
               <CardHeader className="gap-3 px-0">
                 <View className="size-9 items-center justify-center rounded-md bg-selected">
@@ -83,7 +81,7 @@ export function CreateChoiceScreen() {
             </Card>
           </View>
 
-          <View className="items-stretch gap-4 sm:flex-row">
+          <View className="flex-row items-stretch gap-4">
             <Card className="flex-1 justify-between gap-4 p-4">
               <CardHeader className="gap-3 px-0">
                 <View className="size-9 items-center justify-center rounded-md bg-selected">
