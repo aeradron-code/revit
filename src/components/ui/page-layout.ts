@@ -10,6 +10,7 @@ export type PageWidth =
   | "profile"
   | "extraWide"
   | "feed"
+  | "post"
   | "full";
 
 const pageWidths: Record<PageWidth, { className: string; maxWidth?: number }> =
@@ -23,6 +24,7 @@ const pageWidths: Record<PageWidth, { className: string; maxWidth?: number }> =
     profile: { className: "md:max-w-4xl", maxWidth: 896 },
     extraWide: { className: "md:max-w-6xl", maxWidth: 1152 },
     feed: { className: "md:max-w-[40rem]", maxWidth: 640 },
+    post: { className: "md:max-w-[36rem]", maxWidth: 576 },
     full: { className: "" },
   };
 

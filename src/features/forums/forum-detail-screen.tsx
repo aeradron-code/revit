@@ -245,7 +245,10 @@ export function ForumDetailScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View
-            className={pageContainerClassName("extraWide", "gap-4 px-6 py-2")}
+            className={pageContainerClassName(
+              "extraWide",
+              "gap-4 px-6 pt-4 pb-2 md:pt-6",
+            )}
           >
             {forumHeader}
             {!forumData.isMember ? (
@@ -276,7 +279,7 @@ export function ForumDetailScreen() {
         <AppList
           className="min-h-0 flex-1"
           contentWidth="extraWide"
-          contentContainerClassName="py-1 md:px-6 md:py-2"
+          contentContainerClassName="pt-4 pb-1 md:px-6 md:pt-6 md:pb-2"
           data={postItems}
           keyExtractor={(post) => post.id}
           keyboardShouldPersistTaps="handled"
@@ -386,7 +389,7 @@ function LoadingState() {
       <View
         className={pageContainerClassName(
           "extraWide",
-          "gap-1 py-1 md:gap-4 md:px-6 md:py-2",
+          "gap-1 pt-4 pb-1 md:gap-4 md:px-6 md:pt-6 md:pb-2",
         )}
       >
         <View className="overflow-hidden rounded-lg border border-border bg-card">

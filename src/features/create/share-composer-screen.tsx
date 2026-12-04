@@ -1,37 +1,37 @@
-import type * as ImagePicker from "expo-image-picker";
 import { randomUUID } from "expo-crypto";
+import type * as ImagePicker from "expo-image-picker";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import ArrowRight from "lucide-react-native/icons/arrow-right";
 import MapPin from "lucide-react-native/icons/map-pin";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import { KeyboardAwareScrollView } from "@/components/ui/keyboard-aware-scroll-view";
-
 import type { Entity } from "@/api/entities";
-import type { AskCreationAttempt } from "@/api/posts";
 import { API_ERROR_MESSAGES, normalizeApiError } from "@/api/errors";
+import type { AskCreationAttempt } from "@/api/posts";
 import { ImagePickerCarousel } from "@/components/media/image-picker-carousel";
 import { AppHeader } from "@/components/navigation/app-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FeedbackState } from "@/components/ui/feedback-state";
 import { Icon } from "@/components/ui/icon";
+import { KeyboardAwareScrollView } from "@/components/ui/keyboard-aware-scroll-view";
+import { pageContainerClassName } from "@/components/ui/page-layout";
 import { SafeAreaView } from "@/components/ui/safe-area-view";
 import { SearchInput } from "@/components/ui/search-input";
 import { Text } from "@/components/ui/text";
-import { pageContainerClassName } from "@/components/ui/page-layout";
 import { Textarea } from "@/components/ui/textarea";
-import { StarRating } from "@/features/ratings/star-rating";
 import { PostRecoveryGate } from "@/features/create/post-recovery-gate";
-import { FindSearchSkeleton } from "@/features/entities/find-search-skeleton";
 import {
   canPublishShare,
   initializeShareDraft,
 } from "@/features/create/share-draft";
+import { FindSearchSkeleton } from "@/features/entities/find-search-skeleton";
+import { RatingStarsLoading } from "@/features/ratings/rating-stars-loading";
+import { StarRating } from "@/features/ratings/star-rating";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { selectionFeedback, successFeedback } from "@/lib/feedback";
 import { routes } from "@/lib/routes";
 import { useAuthUser } from "@/providers/auth-provider";
-import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useResolvePostRecovery } from "@/queries/creation-recovery";
 import {
   useEntity,
@@ -468,9 +468,6 @@ function ShareComposerForm({ userId }: { userId: string }) {
               <View className="gap-3 border-t border-border pt-6">
                 <View className="flex-row items-center justify-between">
                   <Text variant="small">Your rating</Text>
-                  {existingRating.isLoading ? (
-                    <Text variant="muted">Checking your rating…</Text>
-                  ) : null}
                 </View>
                 {existingRating.isError ? (
                   <FeedbackState
@@ -480,40 +477,52 @@ function ShareComposerForm({ userId }: { userId: string }) {
                     onAction={() => void existingRating.refetch()}
                   />
                 ) : null}
-                <View className="flex-row items-center justify-between gap-3">
-                  <View className="flex-row items-center gap-3">
-                    <StarRating
-                      value={score}
-                      disabled={isSaving || existingRating.isLoading}
-                      starSize={25}
-                      gap={5}
-                      onChange={(nextScore) => {
-                        selectionFeedback();
-                        dirtyFields.current.score = true;
-                        setScore(nextScore);
-                      }}
-                    />
-                    <Text className="text-sm font-medium" variant="muted">
-                      {score === null ? "Not rated" : `${score} of 5`}
-                    </Text>
+                {existingRating.isLoading ? (
+                  <RatingStarsLoading
+                    className="w-full flex-row flex-wrap items-center justify-between gap-3"
+                    gap={5}
+                    label="Checking your rating"
+                    readOnly={false}
+                    starSize={25}
+                  />
+                ) : (
+                  <View className="flex-row items-center justify-between gap-3">
+                    <View className="flex-row items-center gap-3">
+                      <StarRating
+                        value={score}
+                        disabled={isSaving}
+                        starSize={25}
+                        gap={5}
+                        onChange={(nextScore) => {
+                          selectionFeedback();
+                          dirtyFields.current.score = true;
+                          setScore(nextScore);
+                        }}
+                      />
+                      <Text className="text-sm font-medium" variant="muted">
+                        {score === null ? "Not rated" : `${score} of 5`}
+                      </Text>
+                    </View>
+                    {score !== null ? (
+                      <Button
+                        accessibilityLabel="Clear your rating"
+                        className="shrink-0"
+                        size="xs"
+                        disabled={isSaving}
+                        variant="link"
+                        onPress={() => {
+                          selectionFeedback();
+                          dirtyFields.current.score = true;
+                          setScore(null);
+                        }}
+                      >
+                        <Text className="text-sm text-primary">
+                          Clear rating
+                        </Text>
+                      </Button>
+                    ) : null}
                   </View>
-                  {score !== null ? (
-                    <Button
-                      accessibilityLabel="Clear your rating"
-                      className="shrink-0"
-                      size="xs"
-                      disabled={isSaving || existingRating.isLoading}
-                      variant="link"
-                      onPress={() => {
-                        selectionFeedback();
-                        dirtyFields.current.score = true;
-                        setScore(null);
-                      }}
-                    >
-                      <Text className="text-sm text-primary">Clear rating</Text>
-                    </Button>
-                  ) : null}
-                </View>
+                )}
               </View>
 
               <View className="gap-3 border-t border-border pt-6">

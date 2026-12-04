@@ -131,9 +131,59 @@ export type PickPreview = {
 
 export type PickDirectoryItem = PersonalPick & {
   author: import("./follows").FollowProfile;
+  followerCount?: number;
   imagePreviews: PickPreview[];
   isFollowed: boolean;
 };
+
+export function getPopularPicks(
+  requestSignal?: AbortSignal,
+): Promise<PickDirectoryItem[]> {
+  return runApiRequest(
+    async (signal) => {
+      const { data, error, status } = await supabase
+        .rpc("get_popular_picks", { p_limit: 3 })
+        .abortSignal(signal);
+      throwIfSupabaseError(error, API_ERROR_MESSAGES.LOAD_PICKS, status);
+      return data.map((pick) => {
+        const author = pick.author;
+        if (
+          !author ||
+          typeof author !== "object" ||
+          Array.isArray(author) ||
+          typeof author.id !== "string"
+        ) {
+          throw normalizeApiError(
+            new Error("Invalid Pick author"),
+            API_ERROR_MESSAGES.LOAD_PICKS,
+          );
+        }
+        return {
+          id: pick.id,
+          author_id: pick.author_id,
+          pick_type: pick.pick_type,
+          title: pick.title,
+          description: pick.description,
+          created_at: pick.created_at,
+          updated_at: pick.updated_at,
+          author: {
+            id: author.id,
+            username: typeof author.username === "string" ? author.username : null,
+            display_name:
+              typeof author.display_name === "string" ? author.display_name : null,
+            avatar_url:
+              typeof author.avatar_url === "string" ? author.avatar_url : null,
+            bio: typeof author.bio === "string" ? author.bio : null,
+          },
+          followerCount: pick.follower_count,
+          imagePreviews: parsePickPreviews(pick.image_previews),
+          isFollowed: pick.is_followed,
+        };
+      });
+    },
+    { retries: 1, signal: requestSignal },
+  );
+}
 
 export function getPersonalPicksByAuthor(
   authorId: string,

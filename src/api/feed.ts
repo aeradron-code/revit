@@ -34,10 +34,7 @@ export type HomeFeedCursor = {
   id: string;
 };
 
-export type HomeFeedMode = "following" | "for-you";
-
 export async function getHomeFeed(
-  mode: HomeFeedMode,
   cursor?: HomeFeedCursor,
   requestSignal?: AbortSignal,
 ): Promise<HomeFeedPage> {
@@ -52,7 +49,6 @@ export async function getHomeFeed(
           p_before_created_at: cursor?.createdAt,
           p_before_id: cursor?.id,
           p_limit: HOME_FEED_PAGE_SIZE + 1,
-          p_mode: mode,
         })
         .abortSignal(signal);
 
@@ -81,6 +77,27 @@ export async function getHomeFeed(
     items: await addShareDetails(posts, requestSignal),
     nextCursor,
   };
+}
+
+export async function getPopularHomePosts(
+  requestSignal?: AbortSignal,
+): Promise<HomeFeedPost[]> {
+  const rows = await runApiRequest(
+    async (signal) => {
+      const { data, error, status } = await supabase
+        .rpc("get_popular_posts", { p_limit: 5 })
+        .abortSignal(signal);
+      throwIfSupabaseError(error, API_ERROR_MESSAGES.LOAD_YOUR_FEED, status);
+      return data;
+    },
+    { retries: 1, signal: requestSignal },
+  );
+
+  const posts = await getGlobalPostsByIds(
+    rows.map((post) => post.id),
+    requestSignal,
+  );
+  return addShareDetails(posts, requestSignal);
 }
 
 export async function getProfilePostsByAuthor(

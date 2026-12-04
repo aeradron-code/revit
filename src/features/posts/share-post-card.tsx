@@ -1,12 +1,11 @@
 import { Link } from "expo-router";
-import MapPin from "lucide-react-native/icons/map-pin";
+import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
 import type { Entity } from "@/api/entities";
 import type { SharePostWithDetails } from "@/api/shares";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -15,13 +14,13 @@ import {
 } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { Colors } from "@/constants/theme";
 import { InlineCommentDrawer } from "@/features/comments/inline-comment-drawer";
 import { PostRatingControl } from "@/features/ratings/post-rating-control";
 import { StarRating } from "@/features/ratings/star-rating";
 import { routes } from "@/lib/routes";
 
 import { PostEngagementActions } from "./post-engagement-actions";
+import { PostBodyPreview } from "./post-body-preview";
 import { PostMediaGallery } from "./post-media-gallery";
 import { PostAuthorHeader } from "./post-author-header";
 
@@ -48,17 +47,21 @@ export function SharePostCard({
     : routes.post(post.id);
   const postContent = (
     <View className="gap-2">
-      <View className="px-2">
-        {post.body ? (
-          <Text className="text-sm leading-5">{post.body}</Text>
-        ) : null}
-      </View>
-      <PostMediaGallery media={post.media} />
+      <PostBodyPreview body={post.body} href={postHref} isDetail={isDetail} />
+      {isDetail ? (
+        <PostMediaGallery media={post.media} />
+      ) : (
+        <Link href={postHref} asChild>
+          <Pressable className="active:opacity-90">
+            <PostMediaGallery media={post.media} />
+          </Pressable>
+        </Link>
+      )}
     </View>
   );
 
   return (
-    <Card className="w-full gap-0 overflow-hidden rounded-none border-x-0 pb-0 pt-0 md:rounded-lg md:border">
+    <Card className="w-full gap-0 overflow-hidden rounded-none border-x-0 pb-0 pt-0 md:mx-auto md:max-w-[36rem] md:rounded-lg md:border">
       <CardHeader className="md:pt-3 py-2">
         <PostAuthorHeader
           author={post.author}
@@ -72,57 +75,43 @@ export function SharePostCard({
         />
       </CardHeader>
       <CardContent className="gap-2 px-0">
-        <Link
-          href={routes.entity(entity.id)}
-          asChild
-          className="px-2 md:px-3 md:pt-1 py-0"
-        >
-          <Button
+        <Link href={routes.entity(entity.id)} asChild>
+          <Pressable
             accessibilityRole="link"
-            className="flex flex-row gap-2 items-center"
-            accessibilityLabel={`View ${entity.name}; rated ${post.ratingScore} out of 5 stars`}
-            size="content"
-            variant="ghost"
+            accessibilityLabel={`View ${entity.name}, ${entity.category.label}, rated ${post.ratingScore.toFixed(1)} out of 5 stars`}
+            className="mx-1 self-stretch flex-row items-center gap-3 rounded-lg border border-border bg-elevated p-2 md:mx-2"
           >
-            <Icon as={MapPin} className="size-5" color={Colors.light.primary} />
-            <View className="flex-1 items-start gap-0.5">
-              <Text className="text-[14px] font-semibold" numberOfLines={1}>
+            <ShareEntityImage
+              key={entity.image_url ?? entity.id}
+              imageUrl={entity.image_url}
+              name={entity.name}
+            />
+            <View className="min-w-0 flex-1 gap-1">
+              <Text className="text-sm font-semibold" numberOfLines={1}>
                 {entity.name}
               </Text>
-              <Text
-                className="text-xs text-muted-foreground"
-                variant="muted"
-                numberOfLines={1}
-              >
+              <Text className="text-xs" variant="muted" numberOfLines={1}>
                 {[entity.category.label, entity.locality]
                   .filter(Boolean)
                   .join(" · ")}
               </Text>
+              <View className="flex-row items-center gap-1.5">
+                <StarRating
+                  value={post.ratingScore}
+                  readOnly
+                  allowHalf
+                  animated={false}
+                  starSize={13}
+                  gap={2}
+                />
+                <Text className="text-xs font-medium">
+                  {post.ratingScore.toFixed(1)}
+                </Text>
+              </View>
             </View>
-            <StarRating
-              value={post.ratingScore}
-              readOnly
-              allowHalf
-              animated={false}
-              starSize={16}
-              gap={5}
-            />
-          </Button>
+          </Pressable>
         </Link>
-
-        {isDetail ? (
-          postContent
-        ) : (
-          <Link href={postHref} asChild>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={`Open post by ${post.author.display_name}`}
-              className="gap-2 active:opacity-90"
-            >
-              {postContent}
-            </Pressable>
-          </Link>
-        )}
+        {postContent}
       </CardContent>
 
       <CardFooter className="flex-col items-start w-full px-0">
@@ -161,5 +150,36 @@ export function SharePostCard({
         ) : null}
       </CardFooter>
     </Card>
+  );
+}
+
+function ShareEntityImage({
+  imageUrl,
+  name,
+}: {
+  imageUrl: string | null;
+  name: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <View className="size-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-selected md:size-16">
+      {imageUrl && !failed ? (
+        <Image
+          accessibilityLabel={`${name} photo`}
+          contentFit="cover"
+          source={{ uri: imageUrl }}
+          style={{ width: "100%", height: "100%" }}
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <Text
+          accessibilityLabel={`${name} image placeholder`}
+          className="text-2xl font-semibold text-primary"
+        >
+          {name.trim().slice(0, 1).toUpperCase() || "F"}
+        </Text>
+      )}
+    </View>
   );
 }

@@ -854,6 +854,60 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_popular_forums: {
+        Args: { p_limit?: number }
+        Returns: {
+          active_member_count: number
+          cover_image_path: string
+          created_at: string
+          description: string
+          id: string
+          image_path: string
+          is_member: boolean
+          member_count: number
+          name: string
+          owner_id: string
+          recent_post_count: number
+          rules: string
+          slug: string
+          updated_at: string
+        }[]
+      }
+      get_popular_picks: {
+        Args: { p_limit?: number }
+        Returns: {
+          author: Json
+          author_id: string
+          created_at: string
+          description: string
+          follower_count: number
+          id: string
+          image_previews: Json
+          is_followed: boolean
+          pick_type: Database["public"]["Enums"]["pick_type"]
+          title: string
+          updated_at: string
+        }[]
+      }
+      get_popular_posts: {
+        Args: { p_limit?: number }
+        Returns: {
+          author_id: string
+          body: string | null
+          created_at: string
+          entity_id: string | null
+          forum_id: string | null
+          id: string
+          post_type: Database["public"]["Enums"]["post_type"]
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "posts"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_account_deletion_job: {
         Args: { p_user_id: string }
         Returns: boolean
@@ -1183,7 +1237,6 @@ export type Database = {
           p_before_created_at?: string
           p_before_id?: string
           p_limit?: number
-          p_mode?: string
         }
         Returns: {
           author_id: string

@@ -156,6 +156,12 @@
     display: none !important;
 }
 
+@layer base {
+    :root.route-bootstrap-pending #revit-session-bootstrap[hidden] {
+        display: flex !important;
+    }
+}
+
 .session-bootstrap-spinner {
     width: 2rem;
     height: 2rem;
