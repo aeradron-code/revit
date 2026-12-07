@@ -43,19 +43,7 @@ export function ForumPostDetailScreen() {
   const comments = useTopLevelComments(postId, { viewerId });
 
   if (!forumId || !postId || !viewerId || post.isLoading) {
-    return (
-      <ForumPostFrame forumId={forumId}>
-        <PageListContainer
-          width="feed"
-          className="min-h-0 flex-1 px-4 py-4 md:py-6"
-        >
-          <View className="w-full gap-3">
-            <PostCardSkeleton withMedia />
-            <CommentListSkeleton />
-          </View>
-        </PageListContainer>
-      </ForumPostFrame>
-    );
+    return <ForumPostLoading forumId={forumId} />;
   }
 
   if (post.isError) {
@@ -108,7 +96,7 @@ export function ForumPostDetailScreen() {
       <View className="min-h-0 w-full flex-1">
         <CommentSection
           canInteract={canInteract}
-          contentWidth="feed"
+          contentWidth="post"
           listHeader={
             <AskPostCard canInteract={canInteract} isDetail post={post.data} />
           }
@@ -118,8 +106,8 @@ export function ForumPostDetailScreen() {
             <AppList
               {...content}
               className="flex-1"
-              contentWidth="feed"
-              contentContainerClassName="px-4 pt-4 pb-6 md:pt-6 md:pb-8"
+              contentWidth="post"
+              contentContainerClassName="px-4 pt-4 pb-6 md:px-0 md:pt-6 md:pb-8"
               contentGap={12}
               keyboardShouldPersistTaps="handled"
               refreshControl={
@@ -156,19 +144,7 @@ function ForumSharePostDetail({
   const score = useShareRatingScore(post.id, user?.id ?? "");
 
   if (entity.isLoading || score.isLoading) {
-    return (
-      <ForumPostFrame forumId={post.forum_id ?? ""}>
-        <PageListContainer
-          width="feed"
-          className="min-h-0 flex-1 px-4 py-4 md:py-6"
-        >
-          <View className="w-full gap-3">
-            <PostCardSkeleton withMedia />
-            <CommentListSkeleton />
-          </View>
-        </PageListContainer>
-      </ForumPostFrame>
-    );
+    return <ForumPostLoading forumId={post.forum_id ?? ""} />;
   }
 
   if (entity.isError || score.isError || !entity.data || score.data == null) {
@@ -198,7 +174,7 @@ function ForumSharePostDetail({
       <View className="min-h-0 w-full flex-1">
         <CommentSection
           canInteract={canInteract}
-          contentWidth="feed"
+          contentWidth="post"
           listHeader={
             <SharePostCard
               canInteract={canInteract}
@@ -213,8 +189,8 @@ function ForumSharePostDetail({
             <AppList
               {...content}
               className="flex-1"
-              contentWidth="feed"
-              contentContainerClassName="px-4 pt-4 pb-6 md:pt-6 md:pb-8"
+              contentWidth="post"
+              contentContainerClassName="px-4 pt-4 pb-6 md:px-0 md:pt-6 md:pb-8"
               contentGap={12}
               keyboardShouldPersistTaps="handled"
               refreshControl={
@@ -239,6 +215,22 @@ function ForumSharePostDetail({
           )}
         />
       </View>
+    </ForumPostFrame>
+  );
+}
+
+function ForumPostLoading({ forumId }: { forumId: string }) {
+  return (
+    <ForumPostFrame forumId={forumId}>
+      <PageListContainer
+        width="post"
+        className="min-h-0 flex-1 px-4 py-4 md:px-0 md:py-6"
+      >
+        <View className="w-full gap-3">
+          <PostCardSkeleton withMedia />
+          <CommentListSkeleton rows={1} />
+        </View>
+      </PageListContainer>
     </ForumPostFrame>
   );
 }

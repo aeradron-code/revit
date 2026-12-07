@@ -1,5 +1,6 @@
 import { Link } from "expo-router";
-import { UserCheck, UserPlus } from "lucide-react-native";
+import UserCheck from "lucide-react-native/icons/user-check";
+import UserPlus from "lucide-react-native/icons/user-plus";
 import {
   ActivityIndicator,
   Pressable,
@@ -73,7 +74,7 @@ export function ProfileView({
     tab === "posts"
       ? postItems.map((item) => ({ type: "post", item }))
       : (picks.data ?? []).map((item) => ({ type: "pick", item }));
-  const listContentWidth = tab === "posts" ? "feed" : "content";
+  const listContentWidth = "feed";
   const followStatus = useFollowStatus(user?.id ?? "", profile.id);
   const followToggle = useFollowToggle(user?.id ?? "", profile.id);
   const blockStatus = useMyBlockStatus(user?.id ?? "", profile.id);
@@ -303,7 +304,7 @@ export function ProfileView({
             className={pageContainerClassName("extraWide", "gap-3 px-6 py-6")}
           >
             <View className="flex-row items-start justify-center gap-3">
-              <View className="min-w-0 flex-1 gap-1" style={{ maxWidth: 640 }}>
+              <View className="min-w-0 flex-1 gap-1" style={{ maxWidth: 576 }}>
                 {profileTabs}
                 {listItems.length === 0 ? (
                   tab === "posts" ? (

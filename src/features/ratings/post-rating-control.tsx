@@ -1,16 +1,17 @@
-import { ChevronUp } from "lucide-react-native";
+import ChevronUp from "lucide-react-native/icons/chevron-up";
 import { View } from "react-native";
 
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { RatingStarsLoading } from "@/features/ratings/rating-stars-loading";
+import { StarRating } from "@/features/ratings/star-rating";
 import { selectionFeedback } from "@/lib/feedback";
 import { useAuthUser } from "@/providers/auth-provider";
 import { useMyPostRating, useSetMyPostRating } from "@/queries/ratings";
-import { StarRating } from "@/features/ratings/star-rating";
 
-const SCORES = [1, 2, 3, 4, 5] as const;
+const POST_RATING_STAR_SIZE = 16;
+const POST_RATING_STAR_GAP = 8;
 
 type PostRatingControlProps = {
   postId: string;
@@ -80,25 +81,21 @@ export function PostRatingControl({ onClose, postId }: PostRatingControlProps) {
 
       <View className="flex-row items-center justify-between">
         {rating.isLoading ? (
-          <View className="flex-row items-center gap-3">
-            <View className="flex-row items-center gap-2">
-              {SCORES.map((score) => (
-                <Skeleton
-                  key={score}
-                  className="size-5 rounded-sm bg-secondary"
-                />
-              ))}
-            </View>
-            <Skeleton className="h-4 w-11 rounded-sm bg-secondary" />
-          </View>
+          <RatingStarsLoading
+            className="w-full flex-row flex-wrap items-center justify-between gap-3"
+            gap={POST_RATING_STAR_GAP}
+            label="Checking your rating"
+            readOnly={false}
+            starSize={POST_RATING_STAR_SIZE}
+          />
         ) : (
           <>
             <View className="flex-row items-center gap-3">
               <StarRating
                 value={currentScore}
                 disabled={setRating.isPending}
-                starSize={20}
-                gap={8}
+                starSize={POST_RATING_STAR_SIZE}
+                gap={POST_RATING_STAR_GAP}
                 paddingHorizontal={0}
                 paddingVertical={0}
                 marginHorizontal={0}

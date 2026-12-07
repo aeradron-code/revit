@@ -22,6 +22,8 @@ export type ForumSummary = Forum & {
   imageUrl: string | null;
   isMember: boolean;
   memberCount: number;
+  recentPostCount?: number;
+  activeMemberCount?: number;
 };
 
 export type ForumDetail = ForumSummary & {
@@ -163,6 +165,38 @@ export function getForums(
       }));
 
       return signForumImages(summaries);
+    },
+    { retries: 1, signal: requestSignal },
+  );
+}
+
+export function getPopularForums(
+  requestSignal?: AbortSignal,
+): Promise<ForumSummary[]> {
+  return runApiRequest(
+    async (signal) => {
+      const { data, error, status } = await supabase
+        .rpc("get_popular_forums", { p_limit: 3 })
+        .abortSignal(signal);
+      throwIfSupabaseError(error, API_ERROR_MESSAGES.LOAD_FORUMS, status);
+      return signForumImages(
+        data.map((forum) => ({
+          cover_image_path: forum.cover_image_path,
+          created_at: forum.created_at,
+          description: forum.description,
+          id: forum.id,
+          image_path: forum.image_path,
+          isMember: forum.is_member,
+          memberCount: forum.member_count,
+          name: forum.name,
+          owner_id: forum.owner_id,
+          rules: forum.rules,
+          slug: forum.slug,
+          updated_at: forum.updated_at,
+          recentPostCount: forum.recent_post_count,
+          activeMemberCount: forum.active_member_count,
+        })),
+      );
     },
     { retries: 1, signal: requestSignal },
   );

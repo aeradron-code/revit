@@ -1,4 +1,5 @@
-import { Star, StarHalf } from "lucide-react-native";
+import Star from "lucide-react-native/icons/star";
+import StarHalf from "lucide-react-native/icons/star-half";
 import { useEffect, useRef, useState } from "react";
 import { Animated, Platform, View, type ViewStyle } from "react-native";
 
@@ -13,6 +14,7 @@ type StarRatingProps = {
   readOnly?: boolean;
   allowHalf?: boolean;
   animated?: boolean;
+  loading?: boolean;
   starSize?: number;
   gap?: number;
   marginHorizontal?: ViewStyle["marginHorizontal"];
@@ -31,6 +33,7 @@ export function StarRating({
   readOnly = false,
   allowHalf = false,
   animated = true,
+  loading = false,
   starSize = 20,
   gap = 8,
   marginHorizontal = 0,
@@ -46,9 +49,12 @@ export function StarRating({
   const displayValue =
     allowHalf && value !== null ? Math.max(0, Math.min(5, value)) : activeCount;
   const displayedCount = hoveredScore ?? activeCount;
-  const shouldAnimate = animated && !readOnly;
+  const shouldAnimate = animated && !readOnly && !loading;
   const animationValues = useRef(
     SCORES.map((score) => new Animated.Value(score <= activeCount ? 1 : 0)),
+  ).current;
+  const loadingAnimationValues = useRef(
+    SCORES.map(() => new Animated.Value(0)),
   ).current;
   const previousCount = useRef(displayedCount);
   const hoverResetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -98,6 +104,34 @@ export function StarRating({
     if (fillingAnimations.length)
       Animated.stagger(45, fillingAnimations).start();
   }, [animationValues, displayedCount, shouldAnimate]);
+
+  useEffect(() => {
+    if (!loading) return;
+
+    const loadingAnimation = Animated.loop(
+      Animated.stagger(
+        90,
+        loadingAnimationValues.map((animation) =>
+          Animated.sequence([
+            Animated.timing(animation, {
+              toValue: 1,
+              duration: 240,
+              useNativeDriver: true,
+            }),
+            Animated.timing(animation, {
+              toValue: 0,
+              duration: 520,
+              useNativeDriver: true,
+            }),
+          ]),
+        ),
+      ),
+    );
+
+    loadingAnimation.start();
+
+    return () => loadingAnimation.stop();
+  }, [loading, loadingAnimationValues]);
 
   useEffect(
     () => () => {
@@ -205,8 +239,32 @@ export function StarRating({
             </Animated.View>
           </View>
         );
+        const loadingValue = loadingAnimationValues[index];
+        const renderedStar = loading ? (
+          <Animated.View
+            style={{
+              opacity: loadingValue.interpolate({
+                inputRange: [0, 1],
+                outputRange: [0.42, 1],
+              }),
+              transform: [
+                {
+                  translateY: loadingValue.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0, -1.5],
+                  }),
+                },
+              ],
+            }}
+          >
+            {star}
+          </Animated.View>
+        ) : (
+          star
+        );
 
-        if (readOnly || !onChange) return <View key={score}>{star}</View>;
+        if (readOnly || !onChange)
+          return <View key={score}>{renderedStar}</View>;
 
         return (
           <Button
@@ -231,7 +289,7 @@ export function StarRating({
             {...(Platform.OS === "web" ? {} : { hitSlop: 12 })}
             variant="link"
           >
-            {star}
+            {renderedStar}
           </Button>
         );
       })}

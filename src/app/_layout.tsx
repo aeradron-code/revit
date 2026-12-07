@@ -5,35 +5,39 @@ import {
   router,
   Stack,
   ThemeProvider,
+  usePathname,
 } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { Fragment, useEffect } from "react";
 import { Platform, View } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Uniwind, useUniwind } from "uniwind";
 import "../global.css";
 
 import { PortalHost } from "@rn-primitives/portal";
-import { AuthenticatedShell } from "@/components/navigation/authenticated-shell";
 import { AppHeader } from "@/components/navigation/app-header";
-import { Text } from "@/components/ui/text";
+import { AuthenticatedShell } from "@/components/navigation/authenticated-shell";
 import { Button } from "@/components/ui/button";
+import { Text } from "@/components/ui/text";
 import { Colors } from "@/constants/theme";
+import { PublicLandingScreen } from "@/features/landing/public-landing-screen";
 import { ProfileMessageScreen } from "@/features/profile/profile-state-screen";
 import { routes } from "@/lib/routes";
 import { AppProvider } from "@/providers/app-provider";
-import { ThemePreferenceProvider } from "@/providers/theme-preference-provider";
 import {
   AuthProvider,
   needsProfileCompletion,
   useAuth,
 } from "@/providers/auth-provider";
+import { ThemePreferenceProvider } from "@/providers/theme-preference-provider";
 
 SplashScreen.preventAutoHideAsync();
-Uniwind.setTheme("system");
+if (Platform.OS !== "web") {
+  Uniwind.setTheme("system");
+}
 
 const SafeAreaContainer = Platform.OS === "web" ? Fragment : SafeAreaProvider;
 
@@ -84,6 +88,7 @@ export default function TabLayout() {
 }
 
 function RootNavigator() {
+  const pathname = usePathname();
   const {
     isLoading,
     isPasswordRecovery,
@@ -92,18 +97,47 @@ function RootNavigator() {
     profileError,
     clearPasswordRecoveryError,
     retryProfile,
+    retrySession,
+    sessionError,
     session,
   } = useAuth();
   const needsOnboarding = needsProfileCompletion(profile);
   const canEnterApp = Boolean(session) && !needsOnboarding;
+  const canRenderPublicRoute =
+    Platform.OS === "web" &&
+    !session &&
+    ["/", "/support", "/privacy", "/terms"].includes(pathname);
+  const canRenderPublicAuthRoute =
+    Platform.OS === "web" &&
+    !session &&
+    ["/auth", "/auth/sign-up", "/auth/forgot-password", "/auth/reset"].includes(
+      pathname,
+    );
 
   useEffect(() => {
     if (!isLoading) {
       void SplashScreen.hideAsync();
-    }
-  }, [isLoading]);
+      if (Platform.OS === "web") {
+        const browserPathname =
+          window.location.pathname.replace(/\/+$/, "") || "/";
+        const routePathname = pathname.replace(/\/+$/, "") || "/";
+        if (browserPathname !== routePathname) return;
 
-  if (isLoading) {
+        document.documentElement.classList.remove("route-bootstrap-pending");
+        document
+          .getElementById("revit-session-bootstrap")
+          ?.setAttribute("hidden", "");
+      }
+    }
+  }, [isLoading, pathname]);
+
+  if (sessionError) {
+    return <SessionUnavailableScreen onRetry={() => void retrySession()} />;
+  }
+
+  if (canRenderPublicRoute && pathname === "/") return <PublicLandingScreen />;
+
+  if (isLoading && !canRenderPublicRoute && !canRenderPublicAuthRoute) {
     return <AuthLoadingScreen />;
   }
 
@@ -299,6 +333,21 @@ function AuthLoadingScreen() {
       <Text variant="muted">
         One moment while we securely restore your account.
       </Text>
+    </View>
+  );
+}
+
+function SessionUnavailableScreen({ onRetry }: { onRetry: () => void }) {
+  return (
+    <View className="flex-1 items-center justify-center gap-3 bg-background px-6">
+      <Text variant="large">Can’t check your session</Text>
+      <Text className="max-w-md text-center" variant="muted">
+        We couldn’t verify whether you’re signed in. Check your connection and
+        try again.
+      </Text>
+      <Button onPress={onRetry}>
+        <Text>Retry</Text>
+      </Button>
     </View>
   );
 }

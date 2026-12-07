@@ -1,4 +1,4 @@
-import type { Session, User } from "@supabase/supabase-js";
+import type { User } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Linking from "expo-linking";
 import {
@@ -14,13 +14,16 @@ import {
 
 import {
   handleAuthCallback,
+  type AuthSessionSnapshot,
   isPasswordRecoveryUrl,
+  retryAuthState,
   signOut as signOutRequest,
   subscribeToAuthState,
 } from "@/api/auth";
 import { API_ERROR_MESSAGES } from "@/api/errors";
 import type { Profile, UpdateProfileInput } from "@/api/profiles";
 import { useInlineDrafts } from "@/features/comments/inline-drafts";
+import { queryKeys } from "@/lib/query/query-keys";
 import { useProfile, useUpdateProfile } from "@/queries/profiles";
 
 type AuthContextValue = {
@@ -29,13 +32,15 @@ type AuthContextValue = {
   isLoading: boolean;
   isPasswordRecovery: boolean;
   passwordRecoveryError: string | null;
+  sessionError: Error | null;
   profile: Profile | null;
   profileError: Error | null;
   retryProfile: () => Promise<void>;
-  session: Session | null;
+  retrySession: () => Promise<void>;
+  session: AuthSessionSnapshot | null;
   signOut: () => Promise<void>;
   updateProfile: (input: UpdateProfileInput) => Promise<void>;
-  user: User | null;
+  user: AuthIdentity | null;
 };
 
 type AuthIdentity = Pick<User, "id"> & { email: string | null };
@@ -51,8 +56,9 @@ export function needsProfileCompletion(profile: Profile | null) {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<AuthSessionSnapshot | null>(null);
   const [isSessionLoading, setIsSessionLoading] = useState(true);
+  const [sessionError, setSessionError] = useState<Error | null>(null);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [passwordRecoveryError, setPasswordRecoveryError] = useState<
     string | null
@@ -66,9 +72,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let isMounted = true;
 
-    const unsubscribe = subscribeToAuthState((event, nextSession) => {
+    const unsubscribe = subscribeToAuthState((event, nextSession, error) => {
       if (!isMounted) return;
 
+      if (error) {
+        setSessionError(error);
+        setIsSessionLoading(false);
+        return;
+      }
+
+      setSessionError(null);
       const nextUserId = nextSession?.user.id ?? null;
       if (
         previousUserId.current !== null &&
@@ -147,9 +160,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!userId) return;
+
+    void queryClient.refetchQueries({
+      queryKey: queryKeys.profiles.byId(userId),
+      type: "active",
+    });
+  }, [queryClient, userId]);
+
   const retryProfile = useCallback(async () => {
     await profileQuery.refetch();
   }, [profileQuery.refetch]);
+
+  const retrySession = useCallback(async () => {
+    setSessionError(null);
+    setIsSessionLoading(true);
+    try {
+      await retryAuthState();
+    } catch (error) {
+      setSessionError(
+        error instanceof Error
+          ? error
+          : new Error("Could not load the web auth session."),
+      );
+      setIsSessionLoading(false);
+    }
+  }, []);
 
   const updateProfile = useCallback(
     async (input: UpdateProfileInput) => {
@@ -179,8 +216,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const profileError =
     profileQuery.error instanceof Error ? profileQuery.error : null;
+  const isProfileRefreshPending =
+    Boolean(session) &&
+    needsProfileCompletion(profile) &&
+    profileQuery.isFetching;
   const isLoading =
-    isSessionLoading || (Boolean(session) && profileQuery.isLoading);
+    isSessionLoading ||
+    (Boolean(session) && (profileQuery.isLoading || isProfileRefreshPending));
 
   const value = useMemo(
     () => ({
@@ -192,6 +234,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       profileError,
       retryProfile,
+      retrySession,
+      sessionError,
       session,
       signOut,
       updateProfile,
@@ -206,6 +250,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       profileError,
       retryProfile,
+      retrySession,
+      sessionError,
       session,
       signOut,
       updateProfile,
