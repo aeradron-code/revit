@@ -304,7 +304,7 @@ export function ProfileView({
             className={pageContainerClassName("extraWide", "gap-3 px-6 py-6")}
           >
             <View className="flex-row items-start justify-center gap-3">
-              <View className="min-w-0 flex-1 gap-1" style={{ maxWidth: 640 }}>
+              <View className="min-w-0 flex-1 gap-1" style={{ maxWidth: 576 }}>
                 {profileTabs}
                 {listItems.length === 0 ? (
                   tab === "posts" ? (
